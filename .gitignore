@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+
+# keep the sample file, ignore anything else dropped into data/raw locally
+data/raw/*
+!data/raw/sample_diabete_type2.txt
+!data/raw/.gitkeep
+
+.DS_Store
+.idea/
+.vscode/

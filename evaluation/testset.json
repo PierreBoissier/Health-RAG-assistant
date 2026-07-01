@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Quels sont les principaux facteurs de risque du diabète de type 2 ?",
+    "expected_source": "sample_diabete_type2.txt",
+    "must_mention": ["surpoids", "sédentarité", "antécédents familiaux"]
+  },
+  {
+    "question": "Quelles complications peut entraîner un diabète de type 2 mal contrôlé ?",
+    "expected_source": "sample_diabete_type2.txt",
+    "must_mention": ["cardiovasculaires", "rénales"]
+  }
+]

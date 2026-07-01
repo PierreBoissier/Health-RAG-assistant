@@ -1,0 +1,33 @@
+[DOCUMENT D'EXEMPLE — À REMPLACER PAR DE VRAIES SOURCES]
+
+Ce fichier est un exemple synthétique rédigé pour faire fonctionner le pipeline
+de bout en bout (ingestion -> Qdrant -> RAG) sans dépendre d'une source externe.
+Il ne doit PAS être utilisé comme référence médicale. Pour un vrai portfolio,
+remplacez ce fichier par des documents réels et correctement sourcés :
+recommandations HAS (has-sante.fr), fiches OMS (who.int), fiches Orphanet
+(orphanet.fr), ou résumés d'articles PubMed en open access — en respectant
+leurs conditions de réutilisation et en gardant une trace de la source
+(titre, date, URL) dans les métadonnées.
+
+Diabète de type 2 — repères généraux (contenu d'exemple)
+
+Le diabète de type 2 se caractérise par une hyperglycémie chronique liée à une
+résistance à l'insuline et/ou à une insuffisance de sécrétion d'insuline par
+le pancréas. Il représente la grande majorité des cas de diabète diagnostiqués
+chez l'adulte.
+
+Facteurs de risque couramment cités : surpoids et obésité, sédentarité,
+antécédents familiaux, âge, certains antécédents de diabète gestationnel.
+
+Suivi et prise en charge : la prise en charge repose généralement sur des
+mesures hygiéno-diététiques (alimentation, activité physique), une éducation
+thérapeutique du patient, et si nécessaire un traitement médicamenteux dont le
+choix dépend du profil du patient. Un suivi biologique régulier (notamment de
+l'hémoglobine glyquée) est recommandé pour évaluer l'équilibre glycémique.
+
+Complications possibles en l'absence de contrôle glycémique adapté :
+atteintes cardiovasculaires, rénales, oculaires et neurologiques. D'où
+l'importance d'un dépistage et d'un suivi réguliers.
+
+Rappel important : ce texte est un exemple pédagogique simplifié et ne
+remplace en aucun cas un avis médical professionnel.
