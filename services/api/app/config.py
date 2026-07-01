@@ -7,7 +7,7 @@ class Settings:
     llm_provider: str = os.environ.get("LLM_PROVIDER", "ollama")
 
     ollama_url: str = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-    ollama_model: str = os.environ.get("OLLAMA_MODEL", "llama3.2")
+    ollama_model: str = os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b")
 
     anthropic_api_key: str = os.environ.get("ANTHROPIC_API_KEY", "")
     anthropic_model: str = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5")

@@ -80,4 +80,4 @@ spec:
               env:
                 - name: OLLAMA_HOST
                   value: "http://ollama:11434"
-              command: ["ollama", "pull", "llama3.2"]
+              command: ["ollama", "pull", "qwen2.5:1.5b"]

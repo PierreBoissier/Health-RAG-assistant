@@ -49,7 +49,7 @@ reste du code (`rag.py`) ne dépend d'aucune des deux :
 
 | `LLM_PROVIDER` | Backend | Coût | Où |
 |---|---|---|---|
-| `ollama` (défaut) | Modèle open-source self-hosted (`llama3.2` par défaut) tournant dans son propre conteneur | Gratuit, aucune clé API | Dev, démo, portfolio |
+| `ollama` (défaut) | Modèle open-source self-hosted (`qwen2.5:1.5b` par défaut, ~1 Go RAM) tournant dans son propre conteneur | Gratuit, aucune clé API | Dev, démo, portfolio |
 | `anthropic` | Claude API | Payant (clé `ANTHROPIC_API_KEY`) | Production (meilleure qualité/latence) |
 
 Basculer en "production" ne demande donc que de changer `LLM_PROVIDER=anthropic`
@@ -71,8 +71,16 @@ docker compose up --build -d api frontend
 - Qdrant : http://localhost:6333/dashboard
 
 Sur CPU, compte quelques secondes à ~1 minute par réponse selon la machine.
-Si le français te semble faible avec `llama3.2`, essaie `OLLAMA_MODEL=qwen2.5`
-ou `mistral` dans `.env` (re-lancer `ollama-pull` après changement).
+
+Le modèle par défaut (`qwen2.5:1.5b`) est volontairement petit (~1 Go de RAM)
+pour tourner sur une machine modeste ou une VM Docker Desktop peu dotée en
+mémoire. Si ta machine a plus de RAM disponible (4 Go+ pour la VM Docker
+Desktop), tu peux passer à un modèle plus qualitatif, par exemple
+`OLLAMA_MODEL=llama3.2` (3B, ~2 Go) ou `mistral` (7B, ~5 Go) dans `.env`
+(relance `ollama-pull` après changement). Si tu vois le conteneur `ollama`
+tuer son process avec `signal: killed` dans les logs, c'est un OOM : le
+modèle choisi est trop gros pour la mémoire allouée — reviens à un modèle
+plus petit ou augmente la mémoire de la VM Docker Desktop.
 
 ## Déployer sur Kubernetes
 

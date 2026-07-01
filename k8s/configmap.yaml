@@ -9,6 +9,6 @@ data:
   # pour la prod) — voir services/api/app/llm.py
   LLM_PROVIDER: "ollama"
   OLLAMA_URL: "http://ollama:11434"
-  OLLAMA_MODEL: "llama3.2"
+  OLLAMA_MODEL: "qwen2.5:1.5b"
   ANTHROPIC_MODEL: "claude-sonnet-5"
   API_URL: "http://api:8000"

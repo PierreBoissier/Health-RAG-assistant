@@ -36,12 +36,12 @@ def upsert_chunks(client: QdrantClient, points: list[PointStruct]) -> None:
 
 
 def search(client: QdrantClient, query_vector: list[float], top_k: int = 5) -> list[RetrievedChunk]:
-    results = client.query_points(
+    results = client.search(
         collection_name=COLLECTION_NAME,
-        query=query_vector,
+        query_vector=query_vector,
         limit=top_k,
         with_payload=True,
-    ).points
+    )
     return [
         RetrievedChunk(
             text=r.payload["text"],
