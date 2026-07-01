@@ -13,7 +13,10 @@ class Settings:
     anthropic_model: str = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5")
 
     top_k: int = int(os.environ.get("RAG_TOP_K", "5"))
-    max_context_chars: int = int(os.environ.get("RAG_MAX_CONTEXT_CHARS", "8000"))
+    # Kept smaller by default so prompt processing stays fast on CPU-only,
+    # memory-constrained self-hosted setups (see OllamaProvider). Raise it
+    # freely once running against the Anthropic API in production.
+    max_context_chars: int = int(os.environ.get("RAG_MAX_CONTEXT_CHARS", "4000"))
 
 
 settings = Settings()

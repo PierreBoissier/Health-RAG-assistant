@@ -27,6 +27,9 @@ class OllamaProvider(LLMProvider):
         self._model = settings.ollama_model
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
+        # CPU inference on a modest machine can take minutes for a full
+        # context + generation pass — a short timeout here just turns a slow
+        # but successful answer into a spurious 500.
         response = requests.post(
             f"{self._url}/api/chat",
             json={
@@ -36,8 +39,9 @@ class OllamaProvider(LLMProvider):
                     {"role": "user", "content": user_prompt},
                 ],
                 "stream": False,
+                "options": {"num_predict": 512},
             },
-            timeout=180,
+            timeout=600,
         )
         response.raise_for_status()
         return response.json()["message"]["content"]

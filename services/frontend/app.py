@@ -27,9 +27,9 @@ if question:
         st.markdown(question)
 
     with st.chat_message("assistant"):
-        with st.spinner("Recherche dans les documents..."):
+        with st.spinner("Recherche dans les documents... (peut prendre plusieurs minutes en CPU)"):
             try:
-                resp = requests.post(f"{API_URL}/query", json={"question": question}, timeout=60)
+                resp = requests.post(f"{API_URL}/query", json={"question": question}, timeout=600)
                 resp.raise_for_status()
                 data = resp.json()
                 answer = data["answer"]
