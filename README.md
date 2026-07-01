@@ -24,34 +24,55 @@ Docker en local, Kubernetes en "production".
                     └─────────────┘        └──────┬──────┘
                                                    │ génération + citations
                                             ┌──────▼──────┐
-                                            │ Claude API  │
-                                            └─────────────┘
+                                            │  LLM         │  (Ollama gratuit
+                                            │  provider    │   ou Claude API,
+                                            └─────────────┘   au choix)
 ```
 
 - **ingestion** : charge les documents (`.txt`/`.pdf`), les découpe en chunks
   avec chevauchement (`common/chunking.py`), les vectorise (`common/embeddings.py`,
   modèle multilingue `intfloat/multilingual-e5-base`) et les indexe dans Qdrant.
 - **api** (FastAPI) : reçoit une question, récupère les chunks les plus proches
-  dans Qdrant, construit un contexte numéroté, et demande à Claude de répondre
-  strictement à partir de ce contexte avec citations `[1]`, `[2]`, ...
+  dans Qdrant, construit un contexte numéroté, et demande au LLM configuré de
+  répondre strictement à partir de ce contexte avec citations `[1]`, `[2]`, ...
 - **frontend** (Streamlit) : interface de chat qui appelle l'API et affiche les
   sources utilisées.
 - **evaluation/** : mesure le *hit rate* du retrieval sur un petit jeu de
   questions étiquetées (`evaluation/testset.json`), pour évaluer la qualité du
   pipeline autrement qu'à l'œil.
 
+## Choix du LLM : gratuit (dev) vs production
+
+`services/api/app/llm.py` définit une interface `LLMProvider` avec deux
+implémentations interchangeables via la variable d'env `LLM_PROVIDER` — le
+reste du code (`rag.py`) ne dépend d'aucune des deux :
+
+| `LLM_PROVIDER` | Backend | Coût | Où |
+|---|---|---|---|
+| `ollama` (défaut) | Modèle open-source self-hosted (`llama3.2` par défaut) tournant dans son propre conteneur | Gratuit, aucune clé API | Dev, démo, portfolio |
+| `anthropic` | Claude API | Payant (clé `ANTHROPIC_API_KEY`) | Production (meilleure qualité/latence) |
+
+Basculer en "production" ne demande donc que de changer `LLM_PROVIDER=anthropic`
+et de fournir `ANTHROPIC_API_KEY` (dans `.env` ou le `Secret` k8s) — aucun
+changement de code.
+
 ## Lancer en local (Docker Compose)
 
 ```bash
-cp .env.example .env        # renseigner ANTHROPIC_API_KEY
-docker compose up --build -d qdrant
-docker compose run --rm ingestion     # indexe data/raw/ dans Qdrant
+cp .env.example .env        # LLM_PROVIDER=ollama par défaut, pas de clé requise
+docker compose up --build -d qdrant ollama
+docker compose run --rm ollama-pull    # télécharge le modèle (une seule fois, ~2 Go)
+docker compose run --rm ingestion      # indexe data/raw/ dans Qdrant
 docker compose up --build -d api frontend
 ```
 
 - Frontend : http://localhost:8501
 - API : http://localhost:8000/docs
 - Qdrant : http://localhost:6333/dashboard
+
+Sur CPU, compte quelques secondes à ~1 minute par réponse selon la machine.
+Si le français te semble faible avec `llama3.2`, essaie `OLLAMA_MODEL=qwen2.5`
+ou `mistral` dans `.env` (re-lancer `ollama-pull` après changement).
 
 ## Déployer sur Kubernetes
 
@@ -62,9 +83,12 @@ besoin de cluster cloud payant pour la démo) :
 kind create cluster
 kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/configmap.yaml
-cp k8s/secret.example.yaml k8s/secret.yaml   # renseigner la vraie clé API, ne pas commit
+cp k8s/secret.example.yaml k8s/secret.yaml   # optionnel si LLM_PROVIDER=ollama, ne pas commit
 kubectl apply -f k8s/secret.yaml
 kubectl apply -f k8s/qdrant.yaml
+kubectl apply -f k8s/ollama.yaml             # backend LLM gratuit (skip si LLM_PROVIDER=anthropic)
+kubectl wait --for=condition=available deployment/ollama -n health-rag --timeout=120s
+kubectl create job --from=cronjob/ollama-pull ollama-pull-manual -n health-rag
 kubectl apply -f k8s/api.yaml
 kubectl apply -f k8s/frontend.yaml
 kubectl apply -f k8s/ingestion-cronjob.yaml

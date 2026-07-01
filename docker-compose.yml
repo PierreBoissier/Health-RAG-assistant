@@ -18,18 +18,41 @@ services:
     depends_on:
       - qdrant
 
+  # Backend LLM gratuit et self-hosted, utilisé par défaut (LLM_PROVIDER=ollama).
+  # Pour passer en "production" avec Claude, mets LLM_PROVIDER=anthropic dans
+  # .env et tu peux stopper ce service — rien d'autre à changer dans le code.
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  # Job qui télécharge le modèle une seule fois puis se termine.
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2}"]
+    depends_on:
+      - ollama
+
   api:
     build:
       context: .
       dockerfile: services/api/Dockerfile
     environment:
       QDRANT_URL: http://qdrant:6333
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5}
     ports:
       - "8000:8000"
     depends_on:
       - qdrant
+      - ollama
 
   frontend:
     build:
@@ -44,3 +67,4 @@ services:
 
 volumes:
   qdrant_data:
+  ollama_data:

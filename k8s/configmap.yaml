@@ -5,5 +5,10 @@ metadata:
   namespace: health-rag
 data:
   QDRANT_URL: "http://qdrant:6333"
+  # "ollama" (gratuit, self-hosted, cf. k8s/ollama.yaml) ou "anthropic" (payant,
+  # pour la prod) — voir services/api/app/llm.py
+  LLM_PROVIDER: "ollama"
+  OLLAMA_URL: "http://ollama:11434"
+  OLLAMA_MODEL: "llama3.2"
   ANTHROPIC_MODEL: "claude-sonnet-5"
   API_URL: "http://api:8000"

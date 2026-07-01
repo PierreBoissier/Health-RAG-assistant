@@ -1,11 +1,10 @@
-"""Core RAG logic: retrieve relevant chunks from Qdrant, then ask Claude to
+"""Core RAG logic: retrieve relevant chunks from Qdrant, then ask an LLM to
 answer strictly from that context, with numbered citations."""
-from anthropic import Anthropic
-
 from common.embeddings import embed_query
 from common.vectorstore import RetrievedChunk, get_client, search
 
 from .config import settings
+from .llm import get_llm_provider
 
 SYSTEM_PROMPT = """Tu es un assistant d'information santé qui répond UNIQUEMENT à partir \
 des extraits de documents fournis dans le contexte ci-dessous. Règles strictes :
@@ -39,17 +38,6 @@ def answer_question(question: str) -> tuple[str, list[RetrievedChunk]]:
 
     context = build_context(chunks)[: settings.max_context_chars]
 
-    llm = Anthropic(api_key=settings.anthropic_api_key)
-    response = llm.messages.create(
-        model=settings.anthropic_model,
-        max_tokens=1024,
-        system=SYSTEM_PROMPT,
-        messages=[
-            {
-                "role": "user",
-                "content": f"Contexte:\n{context}\n\nQuestion: {question}",
-            }
-        ],
-    )
-    answer = "".join(block.text for block in response.content if block.type == "text")
+    llm = get_llm_provider()
+    answer = llm.generate(SYSTEM_PROMPT, f"Contexte:\n{context}\n\nQuestion: {question}")
     return answer, chunks

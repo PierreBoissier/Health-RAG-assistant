@@ -1,0 +1,83 @@
+# Self-hosted, free LLM backend (used when LLM_PROVIDER=ollama in the ConfigMap).
+# Fine for a local kind/minikube demo. On a real production cluster, running an
+# LLM on CPU has real latency/resource cost — that's exactly the case for
+# switching LLM_PROVIDER to "anthropic" instead of scaling this deployment.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-data
+  namespace: health-rag
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: health-rag
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: ollama }
+  template:
+    metadata:
+      labels: { app: ollama }
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - containerPort: 11434
+          volumeMounts:
+            - name: data
+              mountPath: /root/.ollama
+          readinessProbe:
+            tcpSocket: { port: 11434 }
+            initialDelaySeconds: 5
+          resources:
+            requests: { cpu: "1", memory: "2Gi" }
+            limits: { cpu: "2", memory: "4Gi" }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ollama-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: health-rag
+spec:
+  selector: { app: ollama }
+  ports:
+    - port: 11434
+      targetPort: 11434
+---
+# Run once after the Deployment is up to download the model into the PVC:
+#   kubectl apply -f k8s/ollama.yaml
+#   kubectl wait --for=condition=available deployment/ollama -n health-rag
+#   kubectl create job --from=cronjob/ollama-pull ollama-pull-manual -n health-rag
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ollama-pull
+  namespace: health-rag
+spec:
+  schedule: "0 4 * * 0" # weekly, mostly here so `create job --from=cronjob` works on demand
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ollama-pull
+              image: ollama/ollama:latest
+              env:
+                - name: OLLAMA_HOST
+                  value: "http://ollama:11434"
+              command: ["ollama", "pull", "llama3.2"]
